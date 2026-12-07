@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Eitekh Portal</title>
+    <!-- Without this, phones draw the wrapper as a ~980px desktop page -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Welcome to the Eitekh Portal. A Comprehensive Google Sheets Web Portal. Authentication  ·  Role-Based Access  ·  Data Management  ·  Analytics">
+    <link rel="canonical" href="https://eitekhportal.github.io/eitekh/eitekhportal.html" />
+    <meta name="google-site-verification" content="fb0apGDVvArzRbzF84qcrfso3qvh1ym9fhnUew6JrvQ" />
+    <style>
+        html, body { margin: 0; padding: 0; height: 100%; background: #0f2a4a; }
+        /* Fixed + dvh keeps the frame the full visible height on phones (address bar shows/hides) */
+        #app-frame { position: fixed; inset: 0; border: 0; width: 100%; height: 100%; height: 100dvh; background: #fff; }
+        #fallback  { position: fixed; left: 0; right: 0; bottom: 0; display: none; text-align: center;
+                     font: 14px/1.4 system-ui, sans-serif; padding: 10px; background: #fff3cd; color: #664d03; z-index: 10; }
+        #fallback a { color: #0b4f9e; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <iframe id="app-frame"
+            title="Eitekh Portal"
+            allow="clipboard-write; fullscreen"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="about:blank"></iframe>
+
+    <div id="fallback">
+        Portal not loading? <a id="open-full" href="#">Open it in full page</a>
+    </div>
+
+    <script>
+        // Your Apps Script Web App URL. TIP: don't create a *new* deployment for every release.
+        // Apps Script > Deploy > Manage deployments > pencil icon > Version: "New version" > Deploy.
+        // That keeps this URL unchanged, so this constant never has to be edited.
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwH_S4DXaCXM-7-tEU30qer6b1sU-zRjDDZoSFveXbM8_HUi05hWchEwvyBqztYB3bIlg/exec";
+
+        // "redirect": phones/tablets open the portal as a normal page (most reliable on mobile,
+        //             but the browser then shows the long Google address).
+        // "iframe"  : always embed (keeps the short address, but some phones block it).
+        const MOBILE_MODE = "redirect";
+
+        // Pass ?Project=X&SheetName=Y&Layout=Z through to the web app
+        const target = GAS_WEB_APP_URL + window.location.search;
+        document.getElementById("open-full").href = target;
+
+        // Touch device? Works in "desktop site" mode too, because it looks at the screen's
+        // pointer, not the browser's user-agent text.
+        const isTouchDevice =
+            (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+            (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 900);
+
+        if (MOBILE_MODE === "redirect" && isTouchDevice) {
+            window.location.replace(target);
+        } else {
+            document.getElementById("app-frame").src = target;
+            // Show a small escape hatch if the frame is still blank/slow after a few seconds
+            setTimeout(function () { document.getElementById("fallback").style.display = "block"; }, 6000);
+            document.getElementById("app-frame").addEventListener("load", function () {
+                // A cross-site frame can't be inspected, but a load event means the browser got a page
+                setTimeout(function () { document.getElementById("fallback").style.display = "none"; }, 1500);
+            });
+        }
+    </script>
+
+</body>
+</html>
